@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Bender Ender Quest v1.0.0",
+    "description": "Version 1.0.0. Build challenges in creative, then fight them together in survival. Each win puts an Eye of Ender in the reward chest: get 12 to open the End!",
+    "uuid": "58dd7a0c-e5f2-47b5-ab3f-c070347ce9fd",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      120
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "78dff74e-1860-4e74-9a1b-426bb457e52b",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "ab004737-73b8-4d57-a18d-4077be9873d9",
+      "entry": "scripts/main.js",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "77a5a881-fe8c-4eb7-87c0-cac4d40afdde",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.2.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ]
+}

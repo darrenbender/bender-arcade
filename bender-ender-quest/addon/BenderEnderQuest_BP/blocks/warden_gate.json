@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "bender:warden_gate",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "Warden Gate",
+      "minecraft:map_color": "#0f2a33",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "bender_quest_warden_gate",
+          "render_method": "opaque"
+        }
+      },
+      "bender:quest_marker": {},
+      "minecraft:light_emission": 8
+    }
+  }
+}

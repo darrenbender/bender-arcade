@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bender Ender Quest</title>
+<style>
+  :root {
+    --bg: #0d0a1f;
+    --bg2: #2b1f5c;
+    --card: #1d1840;
+    --card-edge: #4a3c94;
+    --text: #ffffff;
+    --soft: #d9d4f5;
+    --gold: #ffd166;
+    --gold-dark: #e09b1a;
+    --blue: #6cb4ff;
+    --green: #5fe39a;
+    --red: #ff7a7a;
+    --cyan: #6ff2e0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Avenir Next", sans-serif;
+    font-size: 19px;
+    line-height: 1.45;
+    color: var(--text);
+    background: radial-gradient(ellipse at top, var(--bg2) 0%, var(--bg) 70%) fixed;
+    background-color: var(--bg);
+    padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  img { max-width: 100%; height: auto; }
+  .hero { text-align: center; padding: 8px 0 24px; }
+  .hero .icon { width: 128px; height: 128px; border-radius: 14px; box-shadow: 0 8px 30px rgba(170, 120, 255, 0.4); }
+  h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); margin: 14px 0 4px; color: var(--gold); }
+  .tagline { font-size: clamp(1.1rem, 3.4vw, 1.4rem); color: var(--soft); margin: 0 0 24px; }
+  .btn {
+    display: inline-block; font: inherit; font-size: clamp(1.3rem, 4vw, 1.7rem); font-weight: 800;
+    padding: 22px 36px; min-height: 72px; border-radius: 22px; text-decoration: none; color: #2b1a00;
+    background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+    box-shadow: 0 6px 0 #8a5a00, 0 12px 28px rgba(0,0,0,0.35); transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a5a00, 0 6px 14px rgba(0,0,0,0.35); }
+  .btn.secondary { color: #fff; background: linear-gradient(180deg, #60a5fa, #2563eb); box-shadow: 0 6px 0 #1e3a8a, 0 12px 28px rgba(0,0,0,0.35); }
+  .small-print { color: var(--soft); font-size: 0.95rem; margin-top: 14px; }
+  .needs { display: inline-block; margin-top: 10px; padding: 8px 14px; border-radius: 12px; background: rgba(255, 209, 102, 0.12); border: 2px solid rgba(255, 209, 102, 0.5); font-size: 0.95rem; }
+  h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); margin: 40px 0 16px; text-align: center; }
+  .intro { text-align: center; color: var(--soft); margin: -6px 0 18px; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; counter-reset: step; }
+  .steps li { min-width: 0; overflow-wrap: anywhere; counter-increment: step; background: var(--card); border: 2px solid var(--card-edge); border-radius: 18px; padding: 18px 18px 18px 76px; position: relative; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 16px; top: 16px; width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.4rem; background: var(--gold); color: #2b1a00;
+  }
+  .steps b, .tips b, .recipes b { color: var(--gold); }
+  .picture { text-align: center; margin: 0 0 16px; }
+  .picture img { width: 100%; max-width: 600px; }
+  .cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .cards { grid-template-columns: 1fr 1fr 1fr; } }
+  .cards.two { grid-template-columns: 1fr 1fr; }
+  .card { min-width: 0; background: var(--card); border: 2px solid var(--card-edge); border-top: 5px solid var(--c, var(--blue)); border-radius: 18px; padding: 12px; text-align: center; }
+  .card img { width: 100%; max-width: 160px; aspect-ratio: 1; object-fit: contain; }
+  .card h3 { margin: 4px 0 6px; font-size: 1.2rem; color: var(--c, var(--blue)); }
+  .card p { margin: 4px 0; font-size: 0.95rem; color: var(--soft); }
+  .card .how { font-weight: 800; color: var(--gold); }
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; font-size: 0.85rem; color: var(--soft); margin-top: 8px; }
+  .sizes b { display: block; font-size: 1.05rem; color: var(--text); }
+  .controls { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .controls { grid-template-columns: 1fr 1fr; } }
+  .controls div { min-width: 0; background: var(--card); border: 2px solid var(--card-edge); border-radius: 16px; padding: 14px 16px; }
+  .controls .look { font-size: 1.7rem; float: left; margin: 0 12px 4px 0; line-height: 1; }
+  .controls b { color: var(--gold); }
+  .recipes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 700px) { .recipes { grid-template-columns: 1fr 1fr; } }
+  .recipes li { min-width: 0; background: var(--card); border: 2px solid var(--card-edge); border-radius: 14px; padding: 12px 16px; }
+  .tips { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .tips li { background: rgba(255,255,255,0.07); border-radius: 14px; padding: 14px 18px; }
+  .tips li::before { content: "⭐ "; }
+  .back { text-align: center; margin-top: 44px; }
+  .goals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .goals { grid-template-columns: 1fr 1fr; } }
+  .goals li { min-width: 0; background: var(--card); border: 2px solid var(--card-edge); border-radius: 14px; padding: 12px 16px 12px 54px; position: relative; }
+  .goals li::before { content: "✓"; position: absolute; left: 14px; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: #3cb44b; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .goals b { color: var(--gold); }
+  .eyes { text-align: center; font-size: clamp(1.1rem, 3.4vw, 1.3rem); }
+  .eyes .row { font-size: clamp(1.4rem, 6vw, 2.2rem); letter-spacing: 2px; margin: 8px 0; }
+  .markers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+  .markers img { width: 100%; max-width: 150px; image-rendering: pixelated; }
+  .markers p { margin: 4px 0; font-size: 0.95rem; color: var(--soft); }
+  .markers b { display: block; color: var(--gold); font-size: 1.05rem; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <img class="icon" src="addon/BenderEnderQuest_BP/pack_icon.png" alt="A walled arena with two towers and a glowing Eye of Ender on top of one tower">
+    <h1>Bender Ender Quest</h1>
+    <p class="tagline">A Minecraft add-on: build a challenge in <b>creative</b>, then fight it together in <b>survival</b>. Every win puts an <b>Eye of Ender</b> in the reward chest. Get 12 and open the End!</p>
+    <a class="btn" href="BenderEnderQuest.mcaddon" download>⬇️ Download for Minecraft</a>
+    <p class="small-print">Version <b>1.0.0</b>. For Minecraft Bedrock on iPad, iPhone, Android and Windows. Free, no ads.</p>
+    <p class="needs">Also switch on <b>Bender Power Suits</b> in the same world: the battle uses its <b>grappling hook</b>.</p>
+  </header>
+
+  <section>
+    <h2>How to put it on the iPad</h2>
+    <ol class="steps">
+      <li>Tap <b>Download for Minecraft</b> above, then tap <b>Download</b> when Safari asks.</li>
+      <li>Open the <b>Files</b> app, go to <b>Downloads</b>, and tap <b>BenderEnderQuest.mcaddon</b>. Minecraft opens and says <b>Successfully imported</b>.<br>
+        If tapping the file doesn't open Minecraft, tap the <b>Share</b> button and choose <b>Minecraft</b>.</li>
+      <li>In Minecraft, tap <b>Create New World</b> (or the pencil next to an old world). Scroll to <b>Behavior Packs</b>, tap <b>Available</b>, and activate <b>Bender Ender Quest v1.0.0</b> and <b><a href="../bender-suits/" style="color:inherit">Bender Power Suits</a></b>.</li>
+      <li>Tap <b>Create</b> or <b>Play</b>. You get the <b>Challenge Book</b> and the <b>Challenge Kit</b>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Updating from an older version?</h2>
+    <p class="intro">Minecraft keeps old copies next to new ones. The new one has its version in the name: <b>Bender Ender Quest v1.0.0</b>.</p>
+    <ol class="steps">
+      <li>Download and import the new version as above.</li>
+      <li>In Minecraft, go to <b>Settings</b> → <b>Storage</b>. Under <b>Behavior Packs</b>, delete the old <b>Bender Ender Quest</b> copies (the ones without <b>v1.0.0</b>). Under <b>Resource Packs</b>, delete the old <b>Bender Ender Quest Textures</b> copies.</li>
+      <li>Open each world's settings and check <b>Behavior Packs</b> → <b>Active</b>. If it still shows an old copy, remove it and activate <b>v1.0.0</b>. When you join the world, the chat says which version is on. Your Eyes of Ender are kept.</li>
+    </ol>
+  </section>
+
+  <section class="eyes">
+    <h2>The Ender Quest</h2>
+    <p class="row" aria-label="12 Eyes of Ender">👁️👁️👁️👁️👁️👁️<br>👁️👁️👁️👁️👁️👁️</p>
+    <p>Each challenge has two parts: a <b>build</b> in creative mode, then a <b>battle</b> in survival. Win and you earn one <b>Eye of Ender</b>. With 12 you can open the End portal, beat the Ender Dragon, and look for an <b>Elytra</b> in the End cities. The Challenge Book shows <b>Eyes of Ender: 1 / 12</b> and so on.</p>
+  </section>
+
+  <section>
+    <h2>Challenge 1: The Warden Arena</h2>
+    <div class="picture"><img src="img/arena.png" alt="A square arena with stone walls, two tall towers with ladders, a gap in the wall where the Warden comes in, and a glowing Eye of Ender over a chest on one tower"></div>
+    <p class="intro">Put the special blocks where things go, then build around them.</p>
+    <div class="markers">
+      <div><img src="img/markers.png" style="object-fit:cover;object-position:0 0;aspect-ratio:1;width:100%" alt="The Arena Center block: gold with a red target"><b>Arena Center</b><p>In the middle of the arena</p></div>
+      <div><img src="img/markers.png" style="object-fit:cover;object-position:50% 0;aspect-ratio:1;width:100%" alt="The Tower Base block: blue with a ladder"><b>Tower Base ×2</b><p>Where each tower goes</p></div>
+      <div><img src="img/markers.png" style="object-fit:cover;object-position:100% 0;aspect-ratio:1;width:100%" alt="The Warden Gate block: dark with a glowing arch"><b>Warden Gate</b><p>On the ground in the gap in the wall</p></div>
+    </div>
+    <h2>The 7 goals</h2>
+    <ul class="goals">
+      <li><b>Arena floor and walls</b>: walls all the way round, 30 × 30 inside, 6 blocks tall</li>
+      <li><b>Tower 1</b>: 15 blocks tall, with ladders or vines up the side</li>
+      <li><b>Tower 2</b>: the same, inside the arena too</li>
+      <li><b>Grapple gap</b>: the towers 12 to 24 blocks apart, so you need the grappling hook</li>
+      <li><b>Warden Gate</b>: a gap in the wall, 3 wide and 4 tall</li>
+      <li><b>Reward chest</b>: a chest on top of a tower</li>
+      <li><b>Open sky</b>: no roof over the arena</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Checking your progress</h2>
+    <ol class="steps">
+      <li>Tap the <b>Challenge Book</b>. Every goal has a <b>tick</b> or a circle and a count, like <b>Tower 1: 9 / 15 tall</b>. Tap a goal to see what to do next.</li>
+      <li>You can also type <b>/bender:checklist</b> in chat.</li>
+      <li>You don't have to keep asking: the book checks again by itself a moment after you build. A finished goal gets a title, a sound and sparkles. Break something and it unticks.</li>
+      <li>All 7 done: <b>ARENA COMPLETE! Invite Dad to join for the battle!</b></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The battle</h2>
+    <ol class="steps">
+      <li>When Dad has joined, tap the <b>Challenge Book</b> and press <b>Start the Battle!</b> (or tap the Warden Gate block).</li>
+      <li>Everyone switches to <b>survival</b>, lands on top of the towers, and gets a <b>bow, arrows, food and the grappling hook</b>. Then: <b>3… 2… 1… FIGHT!</b></li>
+      <li>The <b>Warden</b> comes in through the gate. Its sonic boom goes through walls, so <b>keep moving and grapple between the towers</b>. It starts with half its usual health.</li>
+      <li>Fall in battle? You keep your things and come back outside the arena. Run back in, or tap the book: <b>Jump back in!</b> You only lose if <b>everyone is down at the same time</b>, and then you can try again.</li>
+      <li>Beat the Warden: <b>VICTORY!</b>, fireworks, and an <b>Eye of Ender</b> in the reward chest. Afterwards everyone goes back to the game mode they had.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>How to craft them in survival</h2>
+    <p class="intro">In creative they're in the inventory. All the recipes are in the crafting table's recipe book.</p>
+    <ul class="recipes">
+      <li><b>Challenge Book</b>: an amethyst shard on top of a book</li>
+      <li><b>Arena Center</b>: 4 gold ingots around a stone brick</li>
+      <li><b>Tower Base</b> (×2): 4 ladders around a stone brick</li>
+      <li><b>Warden Gate</b>: 4 cyan dye around a stone brick</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Good to know</h2>
+    <ul class="tips">
+      <li>The Warden is the real vanilla Warden. Only its starting health is lower. Grown-ups can change that, and all the other numbers, in <b>config.js</b> (see the README).</li>
+      <li>Aim the grappling hook at the other tower's top to zip across. Careful: aim it at the Warden and you pull the Warden to you!</li>
+      <li>Keep Inventory is only switched on during the battle, then goes back to how it was.</li>
+      <li>More challenges are coming, each with its own build and battle, and each worth one more Eye of Ender.</li>
+      <li>Worlds with add-ons don't earn Xbox achievements.</li>
+    </ul>
+  </section>
+
+  <div class="back">
+    <a class="btn secondary" href="/">← Back to Arcade</a>
+  </div>
+
+</div>
+</body>
+</html>

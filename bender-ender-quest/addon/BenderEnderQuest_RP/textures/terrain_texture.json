@@ -1,0 +1,17 @@
+{
+  "resource_pack_name": "bender_ender_quest",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "bender_quest_arena_center": {
+      "textures": "textures/blocks/bender_quest/arena_center"
+    },
+    "bender_quest_tower_base": {
+      "textures": "textures/blocks/bender_quest/tower_base"
+    },
+    "bender_quest_warden_gate": {
+      "textures": "textures/blocks/bender_quest/warden_gate"
+    }
+  }
+}
