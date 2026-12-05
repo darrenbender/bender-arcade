@@ -158,8 +158,9 @@ export function statusMessage(points) {
 // ------------------------------------------------------------ muscles and power
 //
 // Training also makes you look buff (everyone sees it) and makes you stronger:
-// faster mining at every level, and from level 3 a Power Punch that breaks the
-// blocks around the one you mine (natural blocks only, so builds stay safe).
+// faster mining at every level, and from level 3 a Power Punch: punch a natural
+// block with your fists (or gloves) and it smashes, with the blocks around it.
+// Natural blocks only, so builds stay safe.
 
 /** How much bigger you are at the top level. Each level is a fifth of the way there. */
 export const BUFF = { width: 0.3, depth: 0.35, arms: 0.25, legs: 0.15 };
@@ -186,6 +187,18 @@ export function hasteFor(level) {
 }
 
 export const POWER_PUNCH_LEVEL = 3;
+/** Punches between smashes (in ticks), so one punch is one smash. */
+export const SMASH_GAP = 6;
+
+/** How strong a trained punch is, as a pickaxe tier: from level 3, as strong as diamond. */
+export function punchTier(level) {
+  return level >= POWER_PUNCH_LEVEL ? 4 : 0;
+}
+
+/** Fists and boxing gloves smash; tools and blocks in your hand mine as normal. */
+export function smashesWith(heldTypeId) {
+  return !heldTypeId || GLOVES.some((g) => g.id === heldTypeId);
+}
 
 /** The Power Punch, as [across, up] steps from the block you mine. */
 export function powerShape(level) {
@@ -257,13 +270,21 @@ natural(["sand", "red_sand", "soul_sand", "soul_soil"], "self", 0, "dig.sand");
 natural(["gravel"], "gravel", 0, "dig.gravel");
 natural(["clay"], "clay_ball", 0, "dig.gravel", 4);
 natural(["oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log", "dark_oak_log", "mangrove_log", "cherry_log", "pale_oak_log", "crimson_stem", "warped_stem"], "self", 0, "dig.wood");
+natural(["snow"], "snowball", 0, "dig.snow", 4);
+natural(["glowstone"], "glowstone_dust", 0, "dig.stone", 2, 4);
+natural(["amethyst_block"], "self", 1, "dig.stone");
+natural(["nether_wart_block", "warped_wart_block", "shroomlight"], "self", 0, "dig.grass");
+natural(["red_mushroom_block"], "red_mushroom", 0, "dig.wood", 0, 2);
+natural(["brown_mushroom_block"], "brown_mushroom", 0, "dig.wood", 0, 2);
+natural(["mushroom_stem"], undefined, 0, "dig.wood");
 natural(["oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves", "pale_oak_leaves", "azalea_leaves"], undefined, 0, "dig.grass");
 
 /** What a natural block drops when a Power Punch breaks it (gravel sometimes gives flint). */
 export function dropFor(entry, random = Math.random) {
   if (!entry?.drop) return undefined;
   if (entry.drop === "minecraft:gravel" && random() < 0.1) return { item: "minecraft:flint", count: 1 };
-  return { item: entry.drop, count: entry.min + Math.floor(random() * (entry.max - entry.min + 1)) };
+  const count = entry.min + Math.floor(random() * (entry.max - entry.min + 1));
+  return count > 0 ? { item: entry.drop, count } : undefined;
 }
 
 /** Can this tool break this block in a Power Punch? (Too weak a pickaxe: it stays.) */
@@ -285,7 +306,7 @@ export function powerText(level) {
 export function powerNews(level) {
   if (level === 1) return "§bYour muscles are growing!§r You mine a little faster too.";
   if (level === 2) return "§bBigger muscles!§r";
-  if (level === POWER_PUNCH_LEVEL) return `§6New power: Power Punch!§r Mining a natural block breaks ${powerShape(level).length} at once. §7Sneak to break just one.`;
+  if (level === POWER_PUNCH_LEVEL) return `§6New power: Power Punch!§r Punch stone, dirt, ore or logs with your fists or gloves: ${powerShape(level).length} blocks smash at once. §7Sneak to mine just one.`;
   if (level > POWER_PUNCH_LEVEL) return `§6Power Punch: ${powerShape(level).length} blocks at once!§r And even bigger muscles.`;
   return "";
 }

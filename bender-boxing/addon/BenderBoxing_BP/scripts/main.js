@@ -18,6 +18,7 @@ import {
   GLOVES,
   NATURAL,
   POWER_PUNCH_LEVEL,
+  SMASH_GAP,
   HEARTS_PER_LEVEL,
   MAX_LEVEL,
   PROGRESS_KEY,
@@ -35,11 +36,13 @@ import {
   punch,
   punchCells,
   punchMessage,
+  punchTier,
+  smashesWith,
   statusMessage,
   toolTier,
 } from "./training.js";
 
-const PACK_VERSION = "1.1.0";
+const PACK_VERSION = "1.1.1";
 const HASTE = "haste";
 
 const BOOST = "health_boost";
@@ -66,6 +69,7 @@ const lastPlaced = new Map(); // player id -> tick
 const lastPunch = new Map(); // player id -> tick (so the status line doesn't cover punch news)
 const shownBuff = new Map(); // player id -> the muscle level everyone was last shown
 const lastPowerTip = new Map(); // player id -> tick the Power Punch tip was last shown
+const lastSmash = new Map(); // player id -> tick of the last smash
 
 // ------------------------------------------------------------ helpers
 
@@ -506,21 +510,37 @@ system.runInterval(() => {
 
 // ------------------------------------------------------------ the Power Punch
 
-/** From level 3, mining a natural block in survival also breaks the ones around it. */
-world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation, itemStackBeforeBreak }) => {
-  const level = levelFor(getPoints(player));
-  if (level < POWER_PUNCH_LEVEL || player.isSneaking) return;
+/** Can this player Power Punch right now? Level 3+, in survival, not sneaking. */
+function canPowerPunch(player) {
+  if (levelFor(getPoints(player)) < POWER_PUNCH_LEVEL || player.isSneaking) return false;
   try {
-    if (player.getGameMode() !== GameMode.Survival) return;
+    return player.getGameMode() === GameMode.Survival;
   } catch {
-    return;
+    return false;
   }
-  if (!NATURAL[brokenBlockPermutation.type.id]) return; // only when you mine a natural block
-  const tier = toolTier(itemStackBeforeBreak?.typeId);
-  const dimension = block.dimension;
+}
+
+function breakNatural(dimension, at, entry) {
+  const drop = dropFor(entry);
+  if (!drop) return;
+  try {
+    dimension.spawnItem(new ItemStack(drop.item, drop.count), { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 });
+  } catch {
+    // No drop this time.
+  }
+}
+
+/**
+ * Smash the natural blocks around `center` (and `center` itself, if `withCenter`).
+ * `tier` is how strong the hit is, as a pickaxe tier. Returns how many broke.
+ */
+function smash(player, dimension, center, tier, withCenter) {
+  const level = levelFor(getPoints(player));
+  const spots = punchCells(level, center, player.getViewDirection());
+  if (withCenter) spots.unshift({ x: center.x, y: center.y, z: center.z });
   let broke = 0;
   let soundId;
-  for (const at of punchCells(level, block, player.getViewDirection())) {
+  for (const at of spots) {
     let target;
     try {
       target = dimension.getBlock(at);
@@ -529,37 +549,56 @@ world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermut
     }
     if (!target) continue;
     const entry = NATURAL[target.typeId];
-    if (!canPunch(entry, tier)) continue; // building blocks stay; so does ore your pickaxe can't mine
+    if (!canPunch(entry, tier)) continue; // building blocks always stay
     try {
       target.setPermutation(BlockPermutation.resolve("minecraft:air"));
     } catch {
       continue;
     }
-    const drop = dropFor(entry);
-    if (drop) {
-      try {
-        dimension.spawnItem(new ItemStack(drop.item, drop.count), { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 });
-      } catch {
-        // No drop this time.
-      }
-    }
+    breakNatural(dimension, at, entry);
     soundId ??= entry.sound;
     broke++;
   }
-  if (!broke) return;
-  const center = { x: block.x + 0.5, y: block.y + 0.5, z: block.z + 0.5 };
+  if (!broke) return 0;
+  const middle = { x: center.x + 0.5, y: center.y + 0.5, z: center.z + 0.5 };
   try {
-    dimension.playSound(soundId ?? "dig.stone", center, { volume: 1, pitch: 0.7 });
-    dimension.playSound("game.player.attack.strong", center, { volume: 0.6, pitch: 0.8 });
+    dimension.playSound(soundId ?? "dig.stone", middle, { volume: 1, pitch: 0.7 });
+    dimension.playSound("game.player.attack.strong", middle, { volume: 0.6, pitch: 0.8 });
   } catch {
     // Quiet is fine.
   }
-  particle(dimension, "minecraft:critical_hit_emitter", center);
+  particle(dimension, "minecraft:critical_hit_emitter", middle);
   const tick = system.currentTick;
   if (tick - (lastPowerTip.get(player.id) ?? -100000) > 20 * 120) {
     lastPowerTip.set(player.id, tick);
-    actionBar(player, `§6§lPower Punch!§r ${broke + 1} blocks. §7Sneak to break just one.`);
+    actionBar(player, `§6§lPower Punch!§r §7Sneak to mine just one block.`);
   }
+  return broke;
+}
+
+/** From level 3, punching a natural block with fists or gloves smashes it straight away. */
+world.afterEvents.entityHitBlock.subscribe(({ damagingEntity, hitBlock, hitBlockPermutation }) => {
+  if (damagingEntity?.typeId !== "minecraft:player") return;
+  const player = /** @type {import("@minecraft/server").Player} */ (damagingEntity);
+  if (!NATURAL[hitBlockPermutation.type.id] || !canPowerPunch(player)) return;
+  if (!smashesWith(heldIds(player).main)) return; // holding a tool or a block: mine as normal
+  const tick = system.currentTick;
+  if (tick - (lastSmash.get(player.id) ?? -100) < SMASH_GAP) return;
+  lastSmash.set(player.id, tick);
+  smash(player, hitBlock.dimension, hitBlock, punchTier(levelFor(getPoints(player))), true);
+});
+
+/**
+ * Mining a natural block (with any tool, or a fist) also breaks the blocks around it.
+ * The punch is as strong as a diamond pickaxe, so if your tool was too weak for the block
+ * you mined, it still drops what it should.
+ */
+world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation, itemStackBeforeBreak }) => {
+  const entry = NATURAL[brokenBlockPermutation.type.id];
+  if (!entry || !canPowerPunch(player)) return;
+  const tier = Math.max(toolTier(itemStackBeforeBreak?.typeId), punchTier(levelFor(getPoints(player))));
+  if (toolTier(itemStackBeforeBreak?.typeId) < entry.tier && canPunch(entry, tier)) breakNatural(block.dimension, block, entry);
+  smash(player, block.dimension, block, tier, false);
 });
 
 const GLOVE_LORE = {

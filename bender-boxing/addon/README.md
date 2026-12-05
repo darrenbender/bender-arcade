@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | 1 | 12 | a little bigger | Haste I | – |
 | 2 | 14 | bigger | Haste I | – |
-| 3 | 16 | big | Haste II | 3 blocks (the one you mine and the ones above and below) |
+| 3 | 16 | big | Haste II | 3 blocks (the one you punch and the ones above and below) |
 | 4 | 18 | bigger | Haste II | 5 blocks (a plus) |
 | 5 | 20 | chest 1.3x wider and 1.35x deeper, arms about 1.6x thicker, legs 1.15x | Haste III | 9 blocks (3 x 3) |
 
@@ -35,10 +35,14 @@
   nothing changes. Everyone in the world sees it. It's sent again on joining, respawning,
   changing dimension, when someone else joins, and every 10 seconds (so players who join
   later or come back into view see it). No player files are changed.
-- **Power Punch**: from level 3, in survival, mining a block from the `NATURAL` list also
-  breaks the natural blocks around it (facing you: up and down and side to side, or flat
-  on the floor when you look down). Building blocks are never broken. Each block needs
-  the pickaxe it needs normally, and drops what it normally drops. Sneak to mine one block.
+- **Power Punch**: from level 3, in survival, **punching** a block from the `NATURAL` list
+  with an empty hand or boxing gloves (`entityHitBlock`) smashes it straight away, with
+  the natural blocks around it (facing you: up and down and side to side, or flat on the
+  floor when you look down). Mining one with a tool (`playerBreakBlock`) breaks the blocks
+  around it too. The punch is as strong as a diamond pickaxe (`punchTier`), so everything
+  drops what it would with the right pickaxe (if your tool was too weak for the block you
+  mined, the punch drops it instead). Building blocks are never broken. Sneak, or hold a
+  tool or a block, to mine one block as normal.
 - The muscle sizes are `BUFF` in `training.js`. After changing them, rebuild the animations
   so they match (they're one file of numbers, one animation per level).
 
@@ -68,7 +72,7 @@ zip -qrX ../BenderBoxing.mcaddon BenderBoxing_BP BenderBoxing_RP -x '*.DS_Store'
 
 When you ship a change, bump `version` in both `manifest.json` files (and the
 dependency version in the behavior pack manifest), or Minecraft will keep the old copy.
-Pack names end in the version (like `Bender Boxing v1.1.0`): Minecraft keeps old copies of a
+Pack names end in the version (like `Bender Boxing v1.1.1`): Minecraft keeps old copies of a
 pack next to new ones, and this is how you tell them apart. Keep the name in step with `version`.
 
 Target: Minecraft Bedrock 1.21.110 or newer, Script API `@minecraft/server` 2.2.0
