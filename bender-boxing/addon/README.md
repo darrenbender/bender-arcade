@@ -1,10 +1,14 @@
 # Bender Boxing add-on source
 
 - `BenderBoxing_BP/`: behavior pack
-  - `scripts/training.js`: the training rules: bags, gloves, points, levels and combos
-    (no Minecraft imports, so it can be run and checked outside the game)
+  - `scripts/training.js`: the training rules: bags, gloves, points, levels and combos,
+    plus the muscles (`buffScales`), faster mining (`hasteFor`) and the Power Punch
+    (`powerShape`, `punchCells`, and `NATURAL`: the natural blocks it can break, what each
+    drops and the pickaxe it needs). No Minecraft imports, so it can be run and checked
+    outside the game
   - `scripts/main.js`: counts punches on the bags, gives the extra hearts (a health
-    boost effect that is put back after milk, death or rejoining), swings the bags,
+    boost effect that is put back after milk, death or rejoining), the faster mining
+    (Haste, kept topped up the same way), the muscles and the Power Punch, swings the bags,
     sets bags up and packs them away, gives gloves extra punch against monsters,
     adds item descriptions and hands out the welcome gifts
   - `entities/punching_bag.json`: the bag (one entity; the `bender:material` property
@@ -12,7 +16,31 @@
   - `items/`: 3 pairs of gloves (held in either hand or worn in the chestplate slot)
     and 5 bag kits
 - `BenderBoxing_RP/`: resource pack: the bag model, its 5 textures and swing
-  animations, the glove model (an attachable that follows the player's arms), icons
+  animations, the glove model (an attachable that follows the player's arms), icons, and
+  `animations/buff.animation.json`: the muscles, one animation per level
+
+## Muscles and powers
+
+| Level | Hearts | Muscles (at level 5) | Mining | Power Punch |
+|---|---|---|---|---|
+| 1 | 12 | a little bigger | Haste I | – |
+| 2 | 14 | bigger | Haste I | – |
+| 3 | 16 | big | Haste II | 3 blocks (the one you mine and the ones above and below) |
+| 4 | 18 | bigger | Haste II | 5 blocks (a plus) |
+| 5 | 20 | chest 1.3x wider and 1.35x deeper, arms about 1.6x thicker, legs 1.15x | Haste III | 9 blocks (3 x 3) |
+
+- **Muscles**: `player.playAnimation()` plays `animation.bender_boxing.buff_<level>` on its
+  own controller (`bender_boxing_buff`). It scales the `body`, arm and leg bones of the
+  vanilla player model; the head is scaled back so it stays normal, and in first person
+  nothing changes. Everyone in the world sees it. It's sent again on joining, respawning,
+  changing dimension, when someone else joins, and every 10 seconds (so players who join
+  later or come back into view see it). No player files are changed.
+- **Power Punch**: from level 3, in survival, mining a block from the `NATURAL` list also
+  breaks the natural blocks around it (facing you: up and down and side to side, or flat
+  on the floor when you look down). Building blocks are never broken. Each block needs
+  the pickaxe it needs normally, and drops what it normally drops. Sneak to mine one block.
+- The muscle sizes are `BUFF` in `training.js`. After changing them, rebuild the animations
+  so they match (they're one file of numbers, one animation per level).
 
 ## Training
 
@@ -40,7 +68,7 @@ zip -qrX ../BenderBoxing.mcaddon BenderBoxing_BP BenderBoxing_RP -x '*.DS_Store'
 
 When you ship a change, bump `version` in both `manifest.json` files (and the
 dependency version in the behavior pack manifest), or Minecraft will keep the old copy.
-Pack names end in the version (like `Bender Boxing v1.0.4`): Minecraft keeps old copies of a
+Pack names end in the version (like `Bender Boxing v1.1.0`): Minecraft keeps old copies of a
 pack next to new ones, and this is how you tell them apart. Keep the name in step with `version`.
 
 Target: Minecraft Bedrock 1.21.110 or newer, Script API `@minecraft/server` 2.2.0

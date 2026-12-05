@@ -154,3 +154,138 @@ export function statusMessage(points) {
   const next = BAGS[nextBagFor(p.level)];
   return `§lLevel ${p.level}§r, ${hearts} ${bar(p.fraction)} §7Train on: ${next.color}${next.name}`;
 }
+
+// ------------------------------------------------------------ muscles and power
+//
+// Training also makes you look buff (everyone sees it) and makes you stronger:
+// faster mining at every level, and from level 3 a Power Punch that breaks the
+// blocks around the one you mine (natural blocks only, so builds stay safe).
+
+/** How much bigger you are at the top level. Each level is a fifth of the way there. */
+export const BUFF = { width: 0.3, depth: 0.35, arms: 0.25, legs: 0.15 };
+export const BUFF_CONTROLLER = "bender_boxing_buff";
+export const buffAnimation = (level) => `animation.bender_boxing.buff_${level}`;
+
+/**
+ * Bone sizes for a level: a wider, deeper chest (which also pushes the shoulders out
+ * and thickens the arms), extra-thick arms, thicker legs, and the head kept normal.
+ */
+export function buffScales(level) {
+  const t = Math.max(0, Math.min(MAX_LEVEL, level)) / MAX_LEVEL;
+  const r = (v) => Math.round(v * 1000) / 1000;
+  const w = 1 + BUFF.width * t;
+  const d = 1 + BUFF.depth * t;
+  const a = 1 + BUFF.arms * t;
+  const l = 1 + BUFF.legs * t;
+  return { body: [r(w), 1, r(d)], head: [r(1 / w), 1, r(1 / d)], arms: [r(a), 1, r(a)], legs: [r(l), 1, r(l)] };
+}
+
+/** Haste (faster mining): Haste I at levels 1-2, II at 3-4, III at 5. -1 = none. */
+export function hasteFor(level) {
+  return level <= 0 ? -1 : Math.ceil(Math.min(level, MAX_LEVEL) / 2) - 1;
+}
+
+export const POWER_PUNCH_LEVEL = 3;
+
+/** The Power Punch, as [across, up] steps from the block you mine. */
+export function powerShape(level) {
+  if (level < POWER_PUNCH_LEVEL) return [[0, 0]];
+  if (level === 3) return [[0, 0], [0, 1], [0, -1]];
+  if (level === 4) return [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]];
+  const all = [];
+  for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) all.push([u, v]);
+  return all;
+}
+
+/**
+ * The other blocks a Power Punch breaks, facing the player: looking ahead it's a wall
+ * in front of you (up and down, side to side); looking down or up it's flat on the floor.
+ */
+export function punchCells(level, hit, look) {
+  const ax = Math.abs(look.x);
+  const ay = Math.abs(look.y);
+  const az = Math.abs(look.z);
+  let U;
+  let V;
+  if (ay > 0.75) {
+    U = [1, 0, 0];
+    V = [0, 0, 1];
+  } else if (ax >= az) {
+    U = [0, 0, 1];
+    V = [0, 1, 0];
+  } else {
+    U = [1, 0, 0];
+    V = [0, 1, 0];
+  }
+  return powerShape(level)
+    .filter(([u, v]) => u !== 0 || v !== 0)
+    .map(([u, v]) => ({ x: hit.x + U[0] * u + V[0] * v, y: hit.y + U[1] * u + V[1] * v, z: hit.z + U[2] * u + V[2] * v }));
+}
+
+/** Pickaxe tiers: 0 hand, 1 wood or gold, 2 stone or copper, 3 iron, 4 diamond or netherite. */
+export function toolTier(typeId) {
+  const m = /^minecraft:([a-z]+)_pickaxe$/.exec(typeId ?? "");
+  if (!m) return 0;
+  return { wooden: 1, golden: 1, stone: 2, copper: 2, iron: 3, diamond: 4, netherite: 4 }[m[1]] ?? 0;
+}
+
+/**
+ * Natural blocks a Power Punch can break: what each drops, and the pickaxe it needs.
+ * Building blocks (planks, bricks, glass, wool, concrete, cobblestone...) aren't here.
+ */
+export const NATURAL = {};
+function natural(ids, drop, tier, sound, min = 1, max = min) {
+  for (const id of ids) NATURAL[`minecraft:${id}`] = { drop: drop === "self" ? `minecraft:${id}` : drop && `minecraft:${drop}`, tier, sound, min, max };
+}
+natural(["stone"], "cobblestone", 1, "dig.stone");
+natural(["deepslate"], "cobbled_deepslate", 1, "dig.stone");
+natural(["granite", "diorite", "andesite", "calcite", "tuff", "dripstone_block", "sandstone", "red_sandstone", "blackstone", "basalt", "smooth_basalt", "end_stone", "magma"], "self", 1, "dig.stone");
+natural(["netherrack", "crimson_nylium", "warped_nylium"], "netherrack", 1, "dig.stone");
+natural(["coal_ore", "deepslate_coal_ore"], "coal", 1, "dig.stone");
+natural(["nether_gold_ore"], "gold_nugget", 1, "dig.stone", 2, 6);
+natural(["quartz_ore"], "quartz", 1, "dig.stone");
+natural(["copper_ore", "deepslate_copper_ore"], "raw_copper", 2, "dig.stone", 2, 5);
+natural(["iron_ore", "deepslate_iron_ore"], "raw_iron", 2, "dig.stone");
+natural(["lapis_ore", "deepslate_lapis_ore"], "lapis_lazuli", 2, "dig.stone", 4, 9);
+natural(["gold_ore", "deepslate_gold_ore"], "raw_gold", 3, "dig.stone");
+natural(["redstone_ore", "deepslate_redstone_ore", "lit_redstone_ore", "lit_deepslate_redstone_ore"], "redstone", 3, "dig.stone", 4, 5);
+natural(["diamond_ore", "deepslate_diamond_ore"], "diamond", 3, "dig.stone");
+natural(["emerald_ore", "deepslate_emerald_ore"], "emerald", 3, "dig.stone");
+natural(["dirt", "coarse_dirt", "dirt_with_roots", "mud", "moss_block", "mangrove_roots", "muddy_mangrove_roots"], "self", 0, "dig.gravel");
+natural(["grass_block", "podzol", "mycelium"], "dirt", 0, "dig.grass");
+natural(["sand", "red_sand", "soul_sand", "soul_soil"], "self", 0, "dig.sand");
+natural(["gravel"], "gravel", 0, "dig.gravel");
+natural(["clay"], "clay_ball", 0, "dig.gravel", 4);
+natural(["oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log", "dark_oak_log", "mangrove_log", "cherry_log", "pale_oak_log", "crimson_stem", "warped_stem"], "self", 0, "dig.wood");
+natural(["oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves", "pale_oak_leaves", "azalea_leaves"], undefined, 0, "dig.grass");
+
+/** What a natural block drops when a Power Punch breaks it (gravel sometimes gives flint). */
+export function dropFor(entry, random = Math.random) {
+  if (!entry?.drop) return undefined;
+  if (entry.drop === "minecraft:gravel" && random() < 0.1) return { item: "minecraft:flint", count: 1 };
+  return { item: entry.drop, count: entry.min + Math.floor(random() * (entry.max - entry.min + 1)) };
+}
+
+/** Can this tool break this block in a Power Punch? (Too weak a pickaxe: it stays.) */
+export function canPunch(entry, tier) {
+  return !!entry && tier >= entry.tier;
+}
+
+/** What your training gives you, in a few words. */
+export function powerText(level) {
+  const haste = hasteFor(level);
+  if (haste < 0) return "";
+  const parts = [`Mining speed ${"I".repeat(haste + 1)}`];
+  const blocks = powerShape(level).length;
+  if (blocks > 1) parts.push(`Power Punch: ${blocks} blocks`);
+  return parts.join(" · ");
+}
+
+/** What's new when you reach a level. */
+export function powerNews(level) {
+  if (level === 1) return "§bYour muscles are growing!§r You mine a little faster too.";
+  if (level === 2) return "§bBigger muscles!§r";
+  if (level === POWER_PUNCH_LEVEL) return `§6New power: Power Punch!§r Mining a natural block breaks ${powerShape(level).length} at once. §7Sneak to break just one.`;
+  if (level > POWER_PUNCH_LEVEL) return `§6Power Punch: ${powerShape(level).length} blocks at once!§r And even bigger muscles.`;
+  return "";
+}

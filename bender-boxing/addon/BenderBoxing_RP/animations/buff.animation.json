@@ -1,0 +1,248 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.bender_boxing.buff_0": {
+      "animation_length": 0.05
+    },
+    "animation.bender_boxing.buff_1": {
+      "loop": true,
+      "animation_length": 3600,
+      "bones": {
+        "body": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.06",
+            1,
+            "variable.is_first_person ? 1.0 : 1.07"
+          ]
+        },
+        "head": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 0.943",
+            1,
+            "variable.is_first_person ? 1.0 : 0.935"
+          ]
+        },
+        "rightArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.05",
+            1,
+            "variable.is_first_person ? 1.0 : 1.05"
+          ]
+        },
+        "leftArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.05",
+            1,
+            "variable.is_first_person ? 1.0 : 1.05"
+          ]
+        },
+        "rightLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.03",
+            1,
+            "variable.is_first_person ? 1.0 : 1.03"
+          ]
+        },
+        "leftLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.03",
+            1,
+            "variable.is_first_person ? 1.0 : 1.03"
+          ]
+        }
+      }
+    },
+    "animation.bender_boxing.buff_2": {
+      "loop": true,
+      "animation_length": 3600,
+      "bones": {
+        "body": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.12",
+            1,
+            "variable.is_first_person ? 1.0 : 1.14"
+          ]
+        },
+        "head": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 0.893",
+            1,
+            "variable.is_first_person ? 1.0 : 0.877"
+          ]
+        },
+        "rightArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.1",
+            1,
+            "variable.is_first_person ? 1.0 : 1.1"
+          ]
+        },
+        "leftArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.1",
+            1,
+            "variable.is_first_person ? 1.0 : 1.1"
+          ]
+        },
+        "rightLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.06",
+            1,
+            "variable.is_first_person ? 1.0 : 1.06"
+          ]
+        },
+        "leftLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.06",
+            1,
+            "variable.is_first_person ? 1.0 : 1.06"
+          ]
+        }
+      }
+    },
+    "animation.bender_boxing.buff_3": {
+      "loop": true,
+      "animation_length": 3600,
+      "bones": {
+        "body": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.18",
+            1,
+            "variable.is_first_person ? 1.0 : 1.21"
+          ]
+        },
+        "head": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 0.847",
+            1,
+            "variable.is_first_person ? 1.0 : 0.826"
+          ]
+        },
+        "rightArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.15",
+            1,
+            "variable.is_first_person ? 1.0 : 1.15"
+          ]
+        },
+        "leftArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.15",
+            1,
+            "variable.is_first_person ? 1.0 : 1.15"
+          ]
+        },
+        "rightLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.09",
+            1,
+            "variable.is_first_person ? 1.0 : 1.09"
+          ]
+        },
+        "leftLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.09",
+            1,
+            "variable.is_first_person ? 1.0 : 1.09"
+          ]
+        }
+      }
+    },
+    "animation.bender_boxing.buff_4": {
+      "loop": true,
+      "animation_length": 3600,
+      "bones": {
+        "body": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.24",
+            1,
+            "variable.is_first_person ? 1.0 : 1.28"
+          ]
+        },
+        "head": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 0.806",
+            1,
+            "variable.is_first_person ? 1.0 : 0.781"
+          ]
+        },
+        "rightArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.2",
+            1,
+            "variable.is_first_person ? 1.0 : 1.2"
+          ]
+        },
+        "leftArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.2",
+            1,
+            "variable.is_first_person ? 1.0 : 1.2"
+          ]
+        },
+        "rightLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.12",
+            1,
+            "variable.is_first_person ? 1.0 : 1.12"
+          ]
+        },
+        "leftLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.12",
+            1,
+            "variable.is_first_person ? 1.0 : 1.12"
+          ]
+        }
+      }
+    },
+    "animation.bender_boxing.buff_5": {
+      "loop": true,
+      "animation_length": 3600,
+      "bones": {
+        "body": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.3",
+            1,
+            "variable.is_first_person ? 1.0 : 1.35"
+          ]
+        },
+        "head": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 0.769",
+            1,
+            "variable.is_first_person ? 1.0 : 0.741"
+          ]
+        },
+        "rightArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.25",
+            1,
+            "variable.is_first_person ? 1.0 : 1.25"
+          ]
+        },
+        "leftArm": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.25",
+            1,
+            "variable.is_first_person ? 1.0 : 1.25"
+          ]
+        },
+        "rightLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.15",
+            1,
+            "variable.is_first_person ? 1.0 : 1.15"
+          ]
+        },
+        "leftLeg": {
+          "scale": [
+            "variable.is_first_person ? 1.0 : 1.15",
+            1,
+            "variable.is_first_person ? 1.0 : 1.15"
+          ]
+        }
+      }
+    }
+  }
+}

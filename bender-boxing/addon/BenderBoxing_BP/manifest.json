@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Bender Boxing v1.0.4",
-    "description": "Version 1.0.4. Punching bags and boxing gloves. Punch the bags to train and grow extra hearts.",
+    "name": "Bender Boxing v1.1.0",
+    "description": "Version 1.1.0. Punching bags and boxing gloves. Punch the bags to train: extra hearts, big muscles, faster mining and a Power Punch that breaks several blocks at once.",
     "uuid": "ddfe134b-e4f5-4ebc-9c7d-41a63060494a",
     "version": [
       1,
-      0,
-      4
+      1,
+      0
     ],
     "min_engine_version": [
       1,
@@ -21,8 +21,8 @@
       "uuid": "5de0af0d-30ef-4567-8ba1-cddb0fde3d5d",
       "version": [
         1,
-        0,
-        4
+        1,
+        0
       ]
     },
     {
@@ -32,8 +32,8 @@
       "entry": "scripts/main.js",
       "version": [
         1,
-        0,
-        4
+        1,
+        0
       ]
     }
   ],
@@ -42,8 +42,8 @@
       "uuid": "97748d07-4ab2-40ef-a3a3-23e55d7a48be",
       "version": [
         1,
-        0,
-        4
+        1,
+        0
       ]
     },
     {

@@ -88,6 +88,13 @@
 
   .cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
   @media (min-width: 700px) { .cards { grid-template-columns: 1fr 1fr 1fr; } }
+  .muscles { text-align: center; margin: 0 0 14px; }
+  .muscles img { width: 100%; max-width: 900px; border-radius: 14px; }
+  .powers { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 1.05rem; }
+  .powers th { color: var(--soft); font-weight: 600; text-align: left; padding: 0 10px; font-size: 0.95rem; }
+  .powers td { background: var(--card); padding: 10px; border-top: 2px solid var(--card-edge); border-bottom: 2px solid var(--card-edge); }
+  .powers td:first-child { border-left: 2px solid var(--card-edge); border-radius: 12px 0 0 12px; font-weight: 800; color: var(--gold); white-space: nowrap; }
+  .powers td:last-child { border-right: 2px solid var(--card-edge); border-radius: 0 12px 12px 0; }
   .card { background: var(--card); border: 2px solid var(--card-edge); border-radius: 20px; padding: 16px; text-align: center; }
   .card img { width: 96px; height: 96px; }
   .card h3 { margin: 6px 0 6px; font-size: 1.4rem; }
@@ -120,10 +127,10 @@
   <header class="hero">
     <img class="icon" src="addon/BenderBoxing_BP/pack_icon.png" alt="Red boxing gloves next to a punching bag in a boxing ring">
     <h1>Bender Boxing</h1>
-    <p class="tagline">A Minecraft add-on: put on your boxing gloves, punch the bags, and train your way up to 20 hearts!</p>
+    <p class="tagline">A Minecraft add-on: put on your boxing gloves, punch the bags, and train your way up to 20 hearts, huge muscles and a Power Punch!</p>
     <a class="btn" href="BenderBoxing.mcaddon" download>⬇️ Download for Minecraft</a>
-    <p class="small-print">Version <b>1.0.4</b>. For Minecraft Bedrock on iPad, iPhone, Android and Windows. Free, no ads.</p>
-    <p class="small-print">Updating? Minecraft keeps old copies next to new ones. Use <b>Bender Boxing v1.0.4</b>, and delete older copies in <b>Settings</b> → <b>Storage</b>.</p>
+    <p class="small-print">Version <b>1.1.0</b>. For Minecraft Bedrock on iPad, iPhone, Android and Windows. Free, no ads.</p>
+    <p class="small-print">Updating? Minecraft keeps old copies next to new ones. Use <b>Bender Boxing v1.1.0</b>, and delete older copies in <b>Settings</b> → <b>Storage</b>.</p>
   </header>
 
   <section>
@@ -143,7 +150,26 @@
       <li>Hold a bag and <b>tap the ground</b> to set it up. It fits inside a house too (it's 2 blocks tall).</li>
       <li><b>Put on your gloves.</b> Just hold them, or wear them in the chestplate slot so your hands are free.</li>
       <li><b>Punch the bag!</b> Every punch fills up your training bar. Keep a steady rhythm for a <b>combo</b>: combos train you faster.</li>
-      <li>Fill the bar to <b>level up</b> and get <span class="hearts">+2 hearts</span>. Your extra hearts stay forever, even after you die or leave the world.</li>
+      <li>Fill the bar to <b>level up</b>: <span class="hearts">+2 hearts</span>, bigger muscles and more power. They all stay forever, even after you die or leave the world.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Muscles and super strength</h2>
+    <p class="intro">Every level makes you look more buff (everyone in the world sees it) and makes you stronger.</p>
+    <div class="muscles"><img src="img/muscles.png" alt="The same player six times, from level 0 to level 5, getting broader shoulders, a bigger chest and thicker arms and legs each time"></div>
+    <table class="powers">
+      <tr><th>Level</th><th>Hearts</th><th>Mining</th><th>Power Punch</th></tr>
+      <tr><td>Level 1</td><td>12</td><td>Faster</td><td>–</td></tr>
+      <tr><td>Level 2</td><td>14</td><td>Faster</td><td>–</td></tr>
+      <tr><td>Level 3</td><td>16</td><td>Much faster</td><td><b>3 blocks</b> at once</td></tr>
+      <tr><td>Level 4</td><td>18</td><td>Much faster</td><td><b>5 blocks</b> at once</td></tr>
+      <tr><td>Level 5</td><td>20</td><td>Super fast</td><td><b>9 blocks</b> (3 × 3)!</td></tr>
+    </table>
+    <ol class="steps" style="margin-top:14px">
+      <li><b>Power Punch:</b> from level 3, when you mine a natural block in survival (stone, dirt, sand, gravel, ores, logs, leaves...), the blocks around it break too. Look ahead to dig a tunnel, look down to dig a hole.</li>
+      <li>It never breaks building blocks like planks, bricks, glass, wool or cobblestone, so your builds are safe. Ore still needs the right pickaxe.</li>
+      <li>Want just one block? <b>Sneak</b> while you mine.</li>
     </ol>
   </section>
 
@@ -184,7 +210,9 @@
       <li>If a bag says <b>Too easy!</b>, you've learned all it can teach you. Move up to a tougher bag.</li>
       <li>To pack a bag away, <b>crouch</b> and punch it 3 times. You get the bag back.</li>
       <li>Gloves give your punches extra power against monsters, but never hurt pets, animals or other players.</li>
-      <li>Drinking milk takes your extra hearts away for a second, then they come right back.</li>
+      <li>Drinking milk takes your extra hearts and faster mining away for a second, then they come right back.</li>
+      <li>In first person your arm looks normal, so you can still see what you're doing. Look at yourself in third person (or ask a friend) to see the muscles!</li>
+      <li>The Power Punch only works in survival. In creative, you break one block at a time as usual.</li>
       <li>Worlds with add-ons don't earn Xbox achievements.</li>
     </ul>
   </section>

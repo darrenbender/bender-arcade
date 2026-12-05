@@ -5,24 +5,42 @@
 // extra hearts (a health boost that lasts forever). Each bag can only train
 // you so far, so tougher bags are needed to reach the top. The training
 // rules live in training.js; this file does the Minecraft side.
+//
+// Training also makes you buff (an animation that makes your chest, shoulders, arms
+// and legs bigger: everyone sees it) and stronger: you mine faster at every level,
+// and from level 3 a Power Punch breaks the natural blocks around the one you mine.
 
-import { system, world, EntityDamageCause, EquipmentSlot, GameMode, ItemStack } from "@minecraft/server";
+import { system, world, BlockPermutation, EntityDamageCause, EquipmentSlot, GameMode, ItemStack } from "@minecraft/server";
 import {
   BAGS,
   BAG_ID,
+  BUFF_CONTROLLER,
   GLOVES,
+  NATURAL,
+  POWER_PUNCH_LEVEL,
   HEARTS_PER_LEVEL,
   MAX_LEVEL,
   PROGRESS_KEY,
   bagIndexOf,
   bestGloves,
+  buffAnimation,
+  canPunch,
+  dropFor,
+  hasteFor,
   heartsFor,
   levelFor,
   nextBagFor,
+  powerNews,
+  powerText,
   punch,
+  punchCells,
   punchMessage,
   statusMessage,
+  toolTier,
 } from "./training.js";
+
+const PACK_VERSION = "1.1.0";
+const HASTE = "haste";
 
 const BOOST = "health_boost";
 const BOOST_TICKS = 20000000; // about 11 days of play; topped up long before it runs out
@@ -46,6 +64,8 @@ const lastSwing = new Map(); // bag id -> tick
 const packHits = new Map(); // bag id -> { count, tick, player }
 const lastPlaced = new Map(); // player id -> tick
 const lastPunch = new Map(); // player id -> tick (so the status line doesn't cover punch news)
+const shownBuff = new Map(); // player id -> the muscle level everyone was last shown
+const lastPowerTip = new Map(); // player id -> tick the Power Punch tip was last shown
 
 // ------------------------------------------------------------ helpers
 
@@ -189,8 +209,50 @@ function syncHearts(player, fill = false) {
   }, 2);
 }
 
+/** Faster mining: a Haste effect that matches the training level (put back after milk or death). */
+function syncPowers(player) {
+  if (!player.isValid) return;
+  const amplifier = hasteFor(levelFor(getPoints(player)));
+  if (amplifier < 0) return;
+  let effect;
+  try {
+    effect = player.getEffect(HASTE);
+  } catch {
+    effect = undefined;
+  }
+  if (effect && effect.amplifier >= amplifier && effect.duration >= TOP_UP_BELOW) return;
+  try {
+    player.addEffect(HASTE, BOOST_TICKS, { amplifier, showParticles: false });
+  } catch {
+    // Try again next time.
+  }
+}
+
+/**
+ * The muscles: an animation that makes the player bigger, shown to everyone in the world.
+ * It's sent again now and then, because players who join later (or come back into view)
+ * need to be told.
+ */
+function showBuff(player, force = false) {
+  if (!player.isValid) return;
+  const level = levelFor(getPoints(player));
+  const before = shownBuff.get(player.id);
+  if (!force && before === level) return;
+  if (level === 0 && before === undefined) return;
+  try {
+    player.playAnimation(buffAnimation(level), { controller: BUFF_CONTROLLER, stopExpression: level > 0 ? "0" : "1", blendOutTime: 0 });
+    shownBuff.set(player.id, level);
+  } catch {
+    // Try again next time.
+  }
+}
+
 function levelUp(player, level, bagIndex) {
   syncHearts(player, true);
+  syncPowers(player);
+  showBuff(player, true);
+  const news = powerNews(level);
+  if (news) system.runTimeout(() => player.isValid && player.sendMessage(news), 40);
   try {
     player.onScreenDisplay.setTitle(`§6§lLevel ${level}!`, {
       subtitle: `§c+${HEARTS_PER_LEVEL} hearts!§r You have ${heartsFor(level)} hearts now`,
@@ -426,6 +488,8 @@ system.runInterval(() => {
   const tick = system.currentTick;
   for (const player of world.getAllPlayers()) {
     syncHearts(player);
+    syncPowers(player);
+    showBuff(player);
     // Holding gloves shows how your training is going.
     const main = heldIds(player).main;
     if (main && GLOVES.some((g) => g.id === main) && tick - (lastPunch.get(player.id) ?? -1000) > 60) {
@@ -433,6 +497,70 @@ system.runInterval(() => {
     }
   }
 }, 20);
+
+// Tell everyone about everyone's muscles again every 10 seconds (for players who
+// just joined, or who walked back into view).
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) if (levelFor(getPoints(player)) > 0) showBuff(player, true);
+}, 200);
+
+// ------------------------------------------------------------ the Power Punch
+
+/** From level 3, mining a natural block in survival also breaks the ones around it. */
+world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation, itemStackBeforeBreak }) => {
+  const level = levelFor(getPoints(player));
+  if (level < POWER_PUNCH_LEVEL || player.isSneaking) return;
+  try {
+    if (player.getGameMode() !== GameMode.Survival) return;
+  } catch {
+    return;
+  }
+  if (!NATURAL[brokenBlockPermutation.type.id]) return; // only when you mine a natural block
+  const tier = toolTier(itemStackBeforeBreak?.typeId);
+  const dimension = block.dimension;
+  let broke = 0;
+  let soundId;
+  for (const at of punchCells(level, block, player.getViewDirection())) {
+    let target;
+    try {
+      target = dimension.getBlock(at);
+    } catch {
+      continue;
+    }
+    if (!target) continue;
+    const entry = NATURAL[target.typeId];
+    if (!canPunch(entry, tier)) continue; // building blocks stay; so does ore your pickaxe can't mine
+    try {
+      target.setPermutation(BlockPermutation.resolve("minecraft:air"));
+    } catch {
+      continue;
+    }
+    const drop = dropFor(entry);
+    if (drop) {
+      try {
+        dimension.spawnItem(new ItemStack(drop.item, drop.count), { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 });
+      } catch {
+        // No drop this time.
+      }
+    }
+    soundId ??= entry.sound;
+    broke++;
+  }
+  if (!broke) return;
+  const center = { x: block.x + 0.5, y: block.y + 0.5, z: block.z + 0.5 };
+  try {
+    dimension.playSound(soundId ?? "dig.stone", center, { volume: 1, pitch: 0.7 });
+    dimension.playSound("game.player.attack.strong", center, { volume: 0.6, pitch: 0.8 });
+  } catch {
+    // Quiet is fine.
+  }
+  particle(dimension, "minecraft:critical_hit_emitter", center);
+  const tick = system.currentTick;
+  if (tick - (lastPowerTip.get(player.id) ?? -100000) > 20 * 120) {
+    lastPowerTip.set(player.id, tick);
+    actionBar(player, `§6§lPower Punch!§r ${broke + 1} blocks. §7Sneak to break just one.`);
+  }
+});
 
 const GLOVE_LORE = {
   "bender:training_gloves": ["§7Hold them or wear them, then punch a bag", "§7Training speed: §fnormal"],
@@ -469,9 +597,22 @@ system.runInterval(() => {
 // ------------------------------------------------------------ joining and respawning
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  // Coming back to life (or joining) puts your extra hearts back.
-  system.runTimeout(() => syncHearts(player, !initialSpawn), 10);
+  // Coming back to life (or joining) puts your extra hearts, powers and muscles back.
+  system.runTimeout(() => {
+    syncHearts(player, !initialSpawn);
+    syncPowers(player);
+    showBuff(player, true);
+  }, 10);
   if (!initialSpawn) return;
+  // Someone new: show them everyone's muscles.
+  system.runTimeout(() => {
+    for (const p of world.getAllPlayers()) showBuff(p, true);
+  }, 40);
+  system.runTimeout(() => {
+    if (!player.isValid) return;
+    const power = powerText(levelFor(getPoints(player)));
+    player.sendMessage(`§7Bender Boxing §fv${PACK_VERSION}§7 is on.${power ? ` §6${power}` : ""}`);
+  }, 40);
   if (player.getDynamicProperty(WELCOME_KEY)) return;
   player.setDynamicProperty(WELCOME_KEY, true);
   system.runTimeout(() => {
@@ -483,6 +624,15 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
       giveOrDrop(player, item);
     }
     player.sendMessage("§aBender Boxing is on!§r You got §cTraining Gloves§r, a §eHay Bag§r and a §6Leather Bag§r.");
-    player.sendMessage("§7Tap the ground with a bag to set it up. Hold your gloves and punch the bag to grow extra hearts!");
+    player.sendMessage("§7Tap the ground with a bag to set it up. Hold your gloves and punch the bag to grow extra hearts, big muscles and super strength!");
   }, 60);
+});
+
+world.afterEvents.playerDimensionChange.subscribe(({ player }) => {
+  system.runTimeout(() => showBuff(player, true), 20);
+});
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  shownBuff.delete(playerId);
+  lastPowerTip.delete(playerId);
 });
