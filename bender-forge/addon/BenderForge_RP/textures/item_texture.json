@@ -31,6 +31,9 @@
     },
     "bender_mega_shovel": {
       "textures": "textures/items/mega_shovel"
+    },
+    "bender_lava_sword": {
+      "textures": "textures/items/lava_sword"
     }
   }
 }

@@ -53,6 +53,11 @@
   .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #7a4f00, 0 6px 14px rgba(0,0,0,0.35); }
   .btn.secondary { color: #fff; background: linear-gradient(180deg, #a78bfa, #7c3aed); box-shadow: 0 6px 0 #4c1d95, 0 12px 28px rgba(0,0,0,0.35); }
   .small-print { color: var(--soft); font-size: 0.95rem; margin-top: 14px; }
+  .lava-row { display: flex; gap: 18px; align-items: center; }
+  .lava-sword { width: 90px; flex: none; image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(255, 130, 30, 0.6)); }
+  .lava-steps { margin: 0; padding-left: 22px; font-size: 1.1rem; }
+  .lava-steps li { margin: 8px 0; }
+  .lava-swings { display: block; width: 100%; max-width: 760px; margin: 16px auto 8px; border-radius: 14px; }
 
   h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); margin: 40px 0 16px; text-align: center; }
 
@@ -132,10 +137,10 @@
   <header class="hero">
     <img class="px" src="addon/BenderForge_BP/pack_icon.png" alt="Bender Forge icon: a fire sword and an ice sword crossed">
     <h1>Bender Forge</h1>
-    <p class="tagline">A Minecraft add-on with 10 weapons and tools that have super powers</p>
+    <p class="tagline">A Minecraft add-on with 11 weapons and tools that have super powers, like the new <b>Lava Sword</b></p>
     <a class="btn" href="BenderForge.mcaddon" download>⬇️ Download for Minecraft</a>
-    <p class="small-print">Version <b>1.0.3</b>. For Minecraft Bedrock on iPad, iPhone, Android and Windows. Free, no ads.</p>
-    <p class="small-print">Updating? Minecraft keeps old copies next to new ones. Use <b>Bender Forge v1.0.3</b>, and delete older copies in <b>Settings</b> → <b>Storage</b>.</p>
+    <p class="small-print">Version <b>1.1.0</b>. For Minecraft Bedrock on iPad, iPhone, Android and Windows. Free, no ads.</p>
+    <p class="small-print">Updating? Minecraft keeps old copies next to new ones. Use <b>Bender Forge v1.1.0</b>, and delete older copies in <b>Settings</b> → <b>Storage</b>.</p>
   </header>
 
   <section>
@@ -145,9 +150,23 @@
       <li>Open the <b>Files</b> app, go to <b>Downloads</b>, and tap <b>BenderForge.mcaddon</b>. Minecraft opens and says <b>Successfully imported</b>.<br>
         If tapping the file doesn't open Minecraft, tap the <b>Share</b> button and choose <b>Minecraft</b>.</li>
       <li>In Minecraft, tap <b>Create New World</b> (or tap the pencil next to an old world). Scroll down to <b>Behavior Packs</b>, tap <b>Available</b>, tap <b>Bender Forge</b>, then tap <b>Activate</b>. The textures turn on by themselves.</li>
-      <li>Tap <b>Create</b> or <b>Play</b>. Open the <b>Recipe Book</b> in a crafting table to find all 10 new items. In Creative mode they're in the inventory with the swords and tools.</li>
+      <li>Tap <b>Create</b> or <b>Play</b>. Open the <b>Recipe Book</b> in a crafting table to find all 11 new items. In Creative mode they're in the inventory with the swords and tools.</li>
     </ol>
     <p class="note">Good to know: worlds with add-ons don't earn Xbox achievements. To play with a friend on Switch or Xbox, host the world from the iPad and they can join it.</p>
+  </section>
+
+  <section class="lava">
+    <h2>New: the Lava Sword</h2>
+    <div class="lava-row">
+      <img class="lava-sword" src="img/lava_sword.png" alt="A sword with a glowing, flowing lava blade, a dark crossguard with lava cracks and a wrapped handle">
+      <ol class="lava-steps">
+        <li><b>Tap Use Item</b> to swing: a <b>Lava Slash</b> from your right down to your left...</li>
+        <li><b>Tap again</b>: a Lava Slash the other way...</li>
+        <li><b>Tap again</b>: <b>LAVA SLAM!</b> It hits every monster around you.</li>
+      </ol>
+    </div>
+    <img class="lava-swings" src="img/lava_swings.png" alt="Three drawings of a player swinging: a diagonal slash to the left, a diagonal slash to the right, and an overhead slam, each with an orange trail">
+    <p class="note">A glowing lava trail follows every swing, and monsters it hits catch fire. It never hurts players, pets or animals, and it's never real lava, so nothing else catches fire. Wait a moment and the combo starts again with the first slash.</p>
   </section>
 
   <section>
@@ -182,9 +201,13 @@
     amethyst_shard: { emoji: '💜', name: 'Amethyst Shard' },
     iron_block:     { emoji: '⬜', name: 'Block of Iron' },
     emerald:        { emoji: '💚', name: 'Emerald' },
+    magma:          { emoji: '🌋', name: 'Magma Block' },
   };
 
   const ITEMS = [
+    { id: 'lava_sword', name: 'Lava Sword', type: 'weapon',
+      powers: ['Use Item: slash left, slash right, then a LAVA SLAM!', 'A glowing lava trail follows every swing', 'Sets monsters on fire'],
+      pattern: [' M ', 'MDM', ' R '], key: { M: 'magma', D: 'diamond', R: 'blaze_rod' } },
     { id: 'blaze_sword', name: 'Blaze Sword', type: 'weapon',
       powers: ['Sets mobs on fire'],
       pattern: [' D ', 'PDP', ' R '], key: { D: 'diamond', P: 'blaze_powder', R: 'blaze_rod' } },

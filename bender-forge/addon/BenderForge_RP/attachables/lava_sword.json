@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "bender:lava_sword",
+      "materials": {
+        "default": "entity_emissive_alpha",
+        "halo": "entity_beam_additive"
+      },
+      "textures": {
+        "default": "textures/entity/forge/lava_sword_0",
+        "f0": "textures/entity/forge/lava_sword_0",
+        "f1": "textures/entity/forge/lava_sword_1",
+        "f2": "textures/entity/forge/lava_sword_2",
+        "f3": "textures/entity/forge/lava_sword_3"
+      },
+      "geometry": {
+        "default": "geometry.bender_lava_sword"
+      },
+      "animations": {
+        "third_person": "animation.bender_lava_sword.third_person",
+        "first_person": "animation.bender_lava_sword.first_person"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "third_person": "c.is_first_person == 0.0"
+          },
+          {
+            "first_person": "c.is_first_person == 1.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.bender_lava_sword"
+      ]
+    }
+  }
+}

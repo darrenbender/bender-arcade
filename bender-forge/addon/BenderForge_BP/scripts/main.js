@@ -9,6 +9,9 @@ import {
   EquipmentSlot,
   GameMode,
 } from "@minecraft/server";
+import { CONTROLLER, SWINGS, facing, inSwing, nextSwing, trailPoint } from "./lava.js";
+
+const PACK_VERSION = "1.1.0";
 
 // ------------------------------------------------------------ small helpers
 
@@ -119,7 +122,7 @@ function breakBlocks(player, blocks, tool, dropAt) {
     let drops = [];
     if (!creative) {
       try {
-        drops = loot.generateLootFromBlock(block, tool);
+        drops = loot.generateLootFromBlock(block, tool) ?? [];
       } catch {
         drops = [];
       }
@@ -341,6 +344,99 @@ function usePower(fn) {
   };
 }
 
+// ------------------------------------------------------------ the Lava Sword
+
+const combos = new Map(); // player id -> { index, lastTick, busyUntil }
+
+/** Each tap: the next swing of the combo (slash left, slash right, LAVA SLAM). */
+function lavaSwing(player, itemStack) {
+  if (!player.isValid) return;
+  const tick = system.currentTick;
+  let state = combos.get(player.id);
+  if (!state) {
+    state = { index: -1, lastTick: -1000, busyUntil: 0 };
+    combos.set(player.id, state);
+  }
+  const i = nextSwing(state, tick);
+  if (i < 0) return; // still swinging
+  const swing = SWINGS[i];
+  try {
+    player.playAnimation(swing.animation, { controller: CONTROLLER, blendOutTime: 0.12 });
+  } catch {
+    // The swing still happens without the animation.
+  }
+  const yaw = player.getRotation().y;
+  const dimension = player.dimension;
+  sound(dimension, "item.trident.throw", player.location, 0.9, swing.key === "down" ? 0.7 : 1.25);
+  actionBar(player, `§6§l${swing.title}§r §7${i + 1} / ${SWINGS.length}`);
+  // the lava trail follows the sword round
+  for (let t = 1; t <= swing.ticks; t++) {
+    system.runTimeout(() => {
+      if (!player.isValid) return;
+      const at = player.location;
+      for (let k = 0; k < 3; k++) {
+        const p = trailPoint(swing, yaw, (t - 1 + (k + 1) / 3) / swing.ticks);
+        particle(dimension, "bender:lava_trail", { x: at.x + p.x, y: at.y + p.y, z: at.z + p.z });
+      }
+      if (t % 3 === 0) {
+        const p = trailPoint(swing, yaw, t / swing.ticks);
+        particle(dimension, "minecraft:lava_particle", { x: at.x + p.x, y: at.y + p.y, z: at.z + p.z });
+      }
+    }, t);
+  }
+  system.runTimeout(() => lavaHit(player, swing, yaw), swing.hitAt);
+  wearHeldItem(player, itemStack?.typeId, 1);
+}
+
+/** The swing lands: monsters in its path get hurt and set on fire (only monsters). */
+function lavaHit(player, swing, yaw) {
+  if (!player.isValid) return;
+  const dimension = player.dimension;
+  const at = player.location;
+  const { ahead, right } = facing(yaw);
+  let monsters = [];
+  try {
+    monsters = dimension.getEntities({ location: at, maxDistance: swing.reach + 2, families: ["monster"] });
+  } catch {
+    monsters = [];
+  }
+  let hits = 0;
+  for (const mob of monsters) {
+    const rel = { x: mob.location.x - at.x, y: mob.location.y - at.y, z: mob.location.z - at.z };
+    if (!inSwing(swing, yaw, rel)) continue;
+    try {
+      mob.applyDamage(swing.damage, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
+      mob.setOnFire(swing.fire, true);
+    } catch {
+      continue;
+    }
+    // slashes knock monsters the way the sword is going; the slam throws them up and away
+    const len = Math.hypot(rel.x, rel.z) || 1;
+    const push = swing.key === "left" ? { x: -right.x, z: -right.z } : swing.key === "right" ? right : { x: rel.x / len, z: rel.z / len };
+    try {
+      mob.applyKnockback({ x: push.x * 0.9, z: push.z * 0.9 }, swing.key === "down" ? 0.6 : 0.25);
+    } catch {
+      // Some monsters can't be pushed.
+    }
+    particle(dimension, "minecraft:lava_particle", { x: mob.location.x, y: mob.location.y + 1, z: mob.location.z });
+    hits++;
+  }
+  if (swing.key === "down") {
+    const ground = { x: at.x + ahead.x * 1.8, y: at.y + 0.2, z: at.z + ahead.z * 1.8 };
+    particle(dimension, "bender:lava_burst", ground);
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      particle(dimension, "bender:lava_trail", { x: at.x + Math.cos(a) * 2.5, y: at.y + 0.3, z: at.z + Math.sin(a) * 2.5 });
+    }
+    for (let k = 0; k < 5; k++) particle(dimension, "minecraft:lava_particle", { x: ground.x + (Math.random() - 0.5) * 2, y: ground.y, z: ground.z + (Math.random() - 0.5) * 2 });
+    sound(dimension, "bucket.empty_lava", ground, 1, 0.8);
+    sound(dimension, "mob.blaze.shoot", ground, 0.8, 0.7);
+    sound(dimension, "random.explode", ground, 0.35, 1.4);
+  } else if (hits) {
+    sound(dimension, "random.fizz", at, 0.8, 1.2);
+  }
+}
+
 const POWERS = {
   // Blaze Sword: sets the target on fire.
   "bender:fire_strike": {
@@ -556,6 +652,11 @@ const POWERS = {
     });
   }),
 
+  // Lava Sword use: swing left, then right, then a LAVA SLAM, with a lava trail.
+  "bender:lava_combo": usePower((player, itemStack) => {
+    system.run(() => lavaSwing(player, itemStack));
+  }),
+
   // Quarry Hammer / Mega Shovel: mine 3x3.
   "bender:area_mine": {
     onMineBlock(event, { params }) {
@@ -581,6 +682,7 @@ system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
 // so it gets added the first time the item lands in a player's inventory.
 const LORE = {
   "bender:blaze_sword": ["§cSets mobs on fire"],
+  "bender:lava_sword": ["§6Use Item: swing left, right, then a", "§6LAVA SLAM! Sets monsters on fire"],
   "bender:frost_blade": ["§bFreezes mobs so they move slowly"],
   "bender:thunder_hammer": ["§eHit: mighty knockback", "§eUse Item: call lightning"],
   "bender:ender_dagger": ["§dUse Item: teleport forward"],
@@ -613,11 +715,17 @@ system.runInterval(() => {
 // Say hello once per player so the kids know where to look.
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
+  // Say which version is running, so an old copy of the add-on is easy to spot.
+  system.runTimeout(() => {
+    if (player.isValid) player.sendMessage(`§7Bender Forge §fv${PACK_VERSION}§7 is on.`);
+  }, 40);
   if (player.getDynamicProperty("bender:welcomed")) return;
   player.setDynamicProperty("bender:welcomed", true);
   system.runTimeout(() => {
     if (!player.isValid) return;
-    player.sendMessage("§6Bender Forge is on!§r Open the §eRecipe Book§r to find 10 new weapons and tools.");
+    player.sendMessage("§6Bender Forge is on!§r Open the §eRecipe Book§r to find 11 new weapons and tools, like the §6Lava Sword§r!");
     player.sendMessage("§7Tap §fUse Item§7 to fire a weapon's power. Sneak to mine just one block.");
   }, 60);
 });
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => combos.delete(playerId));

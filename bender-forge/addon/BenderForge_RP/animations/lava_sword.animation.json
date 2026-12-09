@@ -1,0 +1,198 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.bender_forge.lava_slash_left": {
+      "animation_length": 0.4,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [
+              "variable.is_first_person ? -49 : -140",
+              "variable.is_first_person ? 3.5 : 10",
+              "variable.is_first_person ? -12.25 : -35"
+            ],
+            "0.1": [
+              "variable.is_first_person ? -56 : -160",
+              "variable.is_first_person ? 3.5 : 10",
+              "variable.is_first_person ? -15.75 : -45"
+            ],
+            "0.25": [
+              "variable.is_first_person ? -17.5 : -50",
+              "variable.is_first_person ? -22.75 : -65",
+              0
+            ],
+            "0.4": [
+              "variable.is_first_person ? -14 : -40",
+              "variable.is_first_person ? -14 : -40",
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              "variable.is_first_person ? 5.25 : 15",
+              0
+            ],
+            "0.1": [
+              "variable.is_first_person ? -1.75 : -5",
+              "variable.is_first_person ? 7 : 20",
+              0
+            ],
+            "0.25": [
+              "variable.is_first_person ? 4.2 : 12",
+              "variable.is_first_person ? -9.8 : -28",
+              0
+            ],
+            "0.4": [
+              "variable.is_first_person ? 1.75 : 5",
+              "variable.is_first_person ? -4.2 : -12",
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.bender_forge.lava_slash_right": {
+      "animation_length": 0.4,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [
+              "variable.is_first_person ? -49 : -140",
+              "variable.is_first_person ? -3.5 : -10",
+              "variable.is_first_person ? 14 : 40"
+            ],
+            "0.1": [
+              "variable.is_first_person ? -56 : -160",
+              "variable.is_first_person ? -3.5 : -10",
+              "variable.is_first_person ? 17.5 : 50"
+            ],
+            "0.25": [
+              "variable.is_first_person ? -17.5 : -50",
+              "variable.is_first_person ? 19.25 : 55",
+              0
+            ],
+            "0.4": [
+              "variable.is_first_person ? -14 : -40",
+              "variable.is_first_person ? 12.25 : 35",
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              "variable.is_first_person ? -5.25 : -15",
+              0
+            ],
+            "0.1": [
+              "variable.is_first_person ? -1.75 : -5",
+              "variable.is_first_person ? -7 : -20",
+              0
+            ],
+            "0.25": [
+              "variable.is_first_person ? 4.2 : 12",
+              "variable.is_first_person ? 8.75 : 25",
+              0
+            ],
+            "0.4": [
+              "variable.is_first_person ? 1.75 : 5",
+              "variable.is_first_person ? 4.2 : 12",
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.bender_forge.lava_slam": {
+      "animation_length": 0.6,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [
+              "variable.is_first_person ? -42 : -120",
+              "variable.is_first_person ? -4.2 : -12",
+              0
+            ],
+            "0.15": [
+              "variable.is_first_person ? -61.25 : -175",
+              "variable.is_first_person ? -5.25 : -15",
+              0
+            ],
+            "0.32": [
+              "variable.is_first_person ? -21 : -60",
+              "variable.is_first_person ? -3.5 : -10",
+              0
+            ],
+            "0.6": [
+              "variable.is_first_person ? -14 : -40",
+              "variable.is_first_person ? -1.75 : -5",
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              "variable.is_first_person ? -2.8 : -8",
+              0,
+              0
+            ],
+            "0.32": [
+              "variable.is_first_person ? 6.3 : 18",
+              0,
+              0
+            ],
+            "0.6": [
+              "variable.is_first_person ? 1.75 : 5",
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.bender_lava_sword.third_person": {
+      "loop": true,
+      "bones": {
+        "blade_root": {
+          "rotation": [
+            62,
+            0,
+            -8
+          ],
+          "position": [
+            -0.72,
+            5.11,
+            -9.71
+          ]
+        }
+      }
+    },
+    "animation.bender_lava_sword.first_person": {
+      "loop": true,
+      "bones": {
+        "blade_root": {
+          "rotation": [
+            152,
+            -9,
+            25
+          ],
+          "position": [
+            -9.07,
+            -6.62,
+            -4.18
+          ]
+        }
+      }
+    }
+  }
+}
